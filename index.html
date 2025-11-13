@@ -1,0 +1,1104 @@
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="screen-orientation" content="portrait">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Word Match Fun - 中英文单词消消乐</title>
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#FF6B6B',
+            secondary: '#4ECDC4',
+            accent: '#FFD166',
+            background: '#F7FFF7',
+            text: '#1A535C'
+          },
+          fontFamily: {
+            sans: ['Arial Rounded MT Bold', 'Avenir', 'Helvetica', 'Arial', 'sans-serif'],
+          },
+          animation: {
+            'bounce-short': 'bounce 0.5s ease-in-out 2',
+            'scale-in': 'scaleIn 0.3s ease-out forwards',
+            'scale-out': 'scaleOut 0.3s ease-in forwards',
+            'shake': 'shake 0.5s ease-in-out',
+            'float': 'float 3s ease-in-out infinite',
+          },
+          keyframes: {
+            scaleIn: {
+              '0%': { transform: 'scale(0)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            scaleOut: {
+              '0%': { transform: 'scale(1)', opacity: '1' },
+              '100%': { transform: 'scale(0)', opacity: '0' },
+            },
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '25%': { transform: 'translateX(-5px)' },
+              '75%': { transform: 'translateX(5px)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .text-shadow {
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .confetti {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        opacity: 0;
+        animation: confetti-fall 5s ease-in-out infinite;
+      }
+      @keyframes confetti-fall {
+        0% {
+          transform: translateY(-100vh) rotate(0deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(100vh) rotate(720deg);
+          opacity: 0;
+        }
+      }
+      
+      /* 横屏提示样式 */
+      .orientation-warning {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.9);
+        color: white;
+        z-index: 1000;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 20px;
+      }
+      
+      .orientation-warning.visible {
+        display: flex;
+      }
+      
+      .orientation-icon {
+        font-size: 6rem;
+        margin-bottom: 1rem;
+        animation: rotate-phone 2s ease-in-out infinite;
+      }
+      
+      @keyframes rotate-phone {
+        0%, 100% {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(90deg);
+        }
+      }
+    }
+    
+    /* 横屏模式优化 */
+    @media screen and (orientation: landscape) and (max-width: 1024px) {
+      /* 调整游戏容器 */
+      .container {
+        max-width: 100%;
+        padding: 1rem;
+      }
+      
+      /* 调整游戏标题 */
+      header {
+        margin-bottom: 0.5rem;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      /* 调整游戏信息栏 */
+      .flex.justify-between.items-center.mb-6 {
+        margin-bottom: 0.5rem;
+        padding: 0.5rem;
+      }
+      
+      /* 调整卡片大小 */
+      .w-full.h-36.md\:h-44 {
+        height: 100px;
+      }
+      
+      /* 调整卡片内容字体大小 */
+      .text-xl.md\:text-2xl {
+        font-size: 1rem;
+      }
+      
+      .text-sm.md\:text-base {
+        font-size: 0.7rem;
+      }
+      
+      /* 调整游戏板网格 */
+      #game-board {
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+      }
+      
+      /* 横屏模式下调整网格列数 */
+      #game-board.grid-cols-3 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      
+      #game-board.grid-cols-4 {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      
+      /* 调整模态框大小 */
+      .max-w-md {
+        max-width: 250px;
+      }
+      
+      .w-full.h-64 {
+        height: 150px;
+      }
+      
+      /* 调整按钮大小 */
+      button {
+        padding: 0.5rem 1rem;
+        font-size: 1rem;
+      }
+      
+      /* 调整开始界面 */
+      #start-screen {
+        padding: 1rem;
+      }
+      
+      #start-screen h2 {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+      }
+      
+      #start-screen p {
+        font-size: 1rem;
+        margin-bottom: 1rem;
+      }
+      
+      /* 调整信息卡片 */
+      .grid.grid-cols-1.md\:grid-cols-2.gap-6.mb-8 {
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+      
+      /* 调整游戏控制按钮 */
+      .flex.justify-center.space-x-4 {
+        space-x: 1rem;
+      }
+    }
+  </style>
+</head>
+<body class="bg-background min-h-screen font-sans text-text overflow-x-hidden">
+  <!-- 游戏背景 -->
+  <div class="fixed inset-0 z-0">
+    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/433de8ab713049ceae2ca9d44e552b5f~tplv-a9rns2rl98-image.image?rcl=20251113092718FF5AA9E2C5B1113529D0&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1763602039&amp;x-signature=k2PsfSPaVztA6tiKLwFX35LCoKQ%3D" alt="Background" class="w-full h-full object-cover opacity-30">
+  </div>
+
+  <!-- 游戏容器 -->
+  <div class="relative z-10 container mx-auto px-4 py-8 max-w-4xl">
+    <!-- 游戏标题 -->
+    <header class="text-center mb-8 animate-float">
+      <h1 class="text-4xl md:text-5xl font-bold text-primary mb-2 text-shadow">Learn word with Mom</h1>
+      <p class="text-xl md:text-2xl text-secondary" style="color: rgb(78, 84, 204);">跟着妈妈学单词</p>
+    </header>
+
+    <!-- 游戏信息 -->
+    <div class="flex justify-between items-center mb-6 bg-white bg-opacity-80 rounded-lg p-4 shadow-lg">
+      <div class="flex items-center">
+        <div class="bg-accent rounded-full w-12 h-12 flex items-center justify-center mr-3">
+          <i class="fa fa-star text-white text-xl"></i>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">得分</p>
+          <p id="score" class="text-2xl font-bold text-text">0</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center">
+        <div class="bg-secondary rounded-full w-12 h-12 flex items-center justify-center mr-3">
+          <i class="fa fa-clock-o text-white text-xl"></i>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">时间</p>
+          <p id="timer" class="text-2xl font-bold text-text">30</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center">
+        <div class="bg-primary rounded-full w-12 h-12 flex items-center justify-center mr-3">
+          <i class="fa fa-refresh text-white text-xl"></i>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">关卡</p>
+          <p id="level" class="text-2xl font-bold text-text">1</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 游戏开始界面 -->
+    <div id="start-screen" class="bg-white bg-opacity-90 rounded-xl shadow-xl p-8 text-center">
+      <h2 class="text-3xl font-bold text-primary mb-6">开始游戏</h2>
+      <p class="text-lg mb-8">找到英文单词与对应的中文意思，将它们配对消除！所有中文卡片会显示在前面，英文卡片显示在后面。</p>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-blue-50 p-4 rounded-lg">
+          <h3 class="font-bold text-blue-600 mb-2">游戏规则</h3>
+          <ul class="text-left text-sm space-y-2">
+            <li>1. 点击一个英文单词卡片，会读出该单词</li>
+            <li>2. 再点击对应的中文意思卡片，会读出中文意思</li>
+            <li>3. 如果配对成功，卡片会消失，会弹出对应的图片</li>
+            <li>4. 如果配对失败，选择会取消</li>
+            <li>5. 在规定时间内消除所有卡片</li>
+          </ul>
+        </div>
+        
+        <div class="bg-green-50 p-4 rounded-lg">
+          <h3 class="font-bold text-green-600 mb-2">游戏技巧</h3>
+          <ul class="text-left text-sm space-y-2">
+            <li>1. 记住单词的位置可以提高速度</li>
+            <li>2. 先尝试匹配你认识的单词</li>
+            <li>3. 每完成一关，难度会增加</li>
+            <li>4. 时间有限，尽快做出选择</li>
+            <li>5. 得分会根据速度和难度计算</li>
+          </ul>
+        </div>
+      </div>
+      
+      <button id="start-btn" class="bg-primary hover:bg-red-500 text-white font-bold py-3 px-8 rounded-full text-xl transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-red-300 shadow-lg">
+        开始游戏
+      </button>
+    </div>
+
+    <!-- 游戏主界面 -->
+    <div id="game-screen" class="hidden">
+      <!-- 游戏卡片区域 -->
+      <div id="game-board" class="grid grid-cols-3 md:grid-cols-4 gap-4 mb-6">
+        <!-- 卡片将通过JavaScript动态生成 -->
+      </div>
+      
+      <!-- 游戏控制按钮 -->
+      <div class="flex justify-center space-x-4">
+        <button id="pause-btn" class="bg-secondary hover:bg-teal-500 text-white font-bold py-2 px-4 rounded-full transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-teal-300">
+          <i class="fa fa-pause mr-2"></i>暂停
+        </button>
+        
+        <button id="restart-btn" class="bg-primary hover:bg-red-500 text-white font-bold py-2 px-4 rounded-full transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-red-300">
+          <i class="fa fa-refresh mr-2"></i>重新开始
+        </button>
+      </div>
+    </div>
+
+    <!-- 游戏暂停界面 -->
+    <div id="pause-screen" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
+      <div class="bg-white rounded-xl shadow-xl p-8 text-center max-w-md w-full">
+        <h2 class="text-3xl font-bold text-primary mb-6">游戏暂停</h2>
+        <p class="mb-8">点击继续按钮恢复游戏</p>
+        
+        <div class="flex justify-center space-x-4">
+          <button id="resume-btn" class="bg-secondary hover:bg-teal-500 text-white font-bold py-2 px-6 rounded-full transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-teal-300">
+            继续游戏
+          </button>
+          
+          <button id="quit-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-full transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-gray-300">
+            退出游戏
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 游戏结束界面 -->
+    <div id="game-over-screen" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
+      <div class="bg-white rounded-xl shadow-xl p-8 text-center max-w-md w-full">
+        <h2 class="text-3xl font-bold text-primary mb-2">游戏结束</h2>
+        <p class="text-xl mb-2">最终得分: <span id="final-score" class="font-bold">0</span></p>
+        <p class="text-xl mb-6">最高纪录: <span id="high-score" class="font-bold">0</span></p>
+        
+        <div class="flex justify-center space-x-4">
+          <button id="play-again-btn" class="bg-primary hover:bg-red-500 text-white font-bold py-2 px-6 rounded-full transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-red-300">
+            再玩一次
+          </button>
+          
+          <button id="back-to-menu-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-full transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-gray-300">
+            返回菜单
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 关卡完成界面 -->
+    <div id="level-complete-screen" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
+      <div class="bg-white rounded-xl shadow-xl p-8 text-center max-w-md w-full">
+        <h2 class="text-3xl font-bold text-primary mb-2">关卡完成！</h2>
+        <p class="text-xl mb-2">得分: <span id="level-score" class="font-bold">0</span></p>
+        <p class="text-xl mb-2">用时: <span id="time-used" class="font-bold">0</span> 秒</p>
+        <p class="text-xl mb-6">奖励: <span id="bonus-points" class="font-bold">0</span> 分</p>
+        
+        <button id="next-level-btn" class="bg-secondary hover:bg-teal-500 text-white font-bold py-2 px-6 rounded-full transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-teal-300">
+          下一关
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 横屏提示 -->
+  <div id="orientation-warning" class="orientation-warning">
+    <div class="orientation-icon">
+      <i class="fa fa-mobile"></i>
+    </div>
+    <h2 class="text-3xl font-bold mb-4">请将手机横屏</h2>
+    <p class="text-xl mb-6">为了获得最佳游戏体验，请将手机旋转至横屏模式</p>
+    <p class="text-sm">(如果您使用的是平板电脑，可以忽略此提示)</p>
+  </div>
+
+  <script>
+    // 游戏数据
+    const gameData = {
+      currentLevel: 1,
+      score: 0,
+      highScore: localStorage.getItem('wordMatchHighScore') || 0,
+      timeLeft: 60,
+      timerInterval: null,
+      firstCard: null,
+      secondCard: null,
+      lockBoard: false,
+      isSpeaking: false,
+      matchedPairs: 0,
+      totalPairs: 0,
+      gameStarted: false,
+      cards: []
+    };
+
+    // 单词数据
+    const wordData = [
+      // 第一关 - 简单水果
+      [
+        { english: "apple", phonetic: "/ˈæpl/", chinese: "苹果", image: "https://p26-doubao-search-sign.byteimg.com/labis/b8e7fe795265f301555127bd522d5808~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=XRZd0WHTVd%2BvvqM85lV8kvb9UyQ%3D" },
+        { english: "banana", phonetic: "/bəˈnɑːnə/", chinese: "香蕉", image: "https://p3-doubao-search-sign.byteimg.com/labis/dc772828a6cf599735da630c08b5d213~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=jqaZcQSkuEtuOz05bXaBzebc2Hc%3D" },
+        { english: "orange", phonetic: "/ˈɒrɪndʒ/", chinese: "橙子", image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/2f24843fb3324386ad2dc4a20f74c56e~tplv-a9rns2rl98-image.image?rcl=20250925225107156B48616A4042D9FF1C&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1761403897&x-signature=1ws7KbX%2FbsdIlkKSPXNUmVXWplA%3D" },
+        { english: "cat", phonetic: "/kæt/", chinese: "猫", image: "https://p3-doubao-search-sign.byteimg.com/labis/fe9f394b92e407789b08af8f5c7aca81~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=gai0PsUWdnFXcEENJ7OR%2FcLGOxg%3D" },
+        { english: "dog", phonetic: "/dɒɡ/", chinese: "狗", image: "https://p26-doubao-search-sign.byteimg.com/labis/0fbddf83890060e2ee76854affa4146d~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=eHfg9qpSWZym3DNZrQ03nvEaGT4%3D" },
+        { english: "bird", phonetic: "/bɜːd/", chinese: "鸟", image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/1058a30f834f4ba6a542b19a9e0f403f~tplv-a9rns2rl98-image.image?rcl=20250925225107156B48616A4042D9FF1C&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1761403897&x-signature=ao40rb0S3imMHub3TW2M%2FI7CfDk%3D" }
+      ],
+      // 第二关 - 进阶词汇
+      [
+        { english: "fish", phonetic: "/fɪʃ/", chinese: "鱼", image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/6aa06d1e931d4b41a13b1448cb34064a~tplv-a9rns2rl98-image.image?rcl=20250925225107156B48616A4042D9FF1C&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1761403897&x-signature=d2jyg4zsClf5HcSVtFrHK04iKFE%3D" },
+        { english: "grape", phonetic: "/ɡreɪp/", chinese: "葡萄", image: "https://p26-doubao-search-sign.byteimg.com/labis/67844ff0fa68fdaac812cb8dd20a5429~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=m7t4Oo8OueoEXu4p84wdDia4B5E%3D" },
+        { english: "rabbit", phonetic: "/ˈræbɪt/", chinese: "兔子", image: "https://p26-doubao-search-sign.byteimg.com/labis/8b5424723e6f38b6c783fd141e3f0761~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=W%2FQdeb9KVzPrs2tJE795fT0EndI%3D" },
+        { english: "tiger", phonetic: "/ˈtaɪɡə/", chinese: "老虎", image: "https://p26-doubao-search-sign.byteimg.com/labis/7710934f57c0097a722eb895e1fa2def~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=QWo%2FePmrMGfHw1nPZyky%2F44vwHg%3D" },
+        { english: "elephant", phonetic: "/ˈelɪfənt/", chinese: "大象", image: "https://p26-doubao-search-sign.byteimg.com/labis/b1c624c5153b7661fe1e2eca31ba56c3~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=5pwWwkbE5k9yUQVvKaC1hFtMJug%3D" },
+        { english: "monkey", phonetic: "/ˈmʌŋki/", chinese: "猴子", image: "https://p3-doubao-search-sign.byteimg.com/labis/cb10b700b765a197d1edcb9a3c512546~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=JfnuwyNjMnxEB%2F9DT3ig8nlIwG0%3D" },
+        { english: "watermelon", phonetic: "/ˈwɔːtəˌmelən/", chinese: "西瓜", image: "https://p3-doubao-search-sign.byteimg.com/labis/d4ea80a19a05b53874666e513a0c662c~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=Rp9CLdR5HoOj6Bukl5aCELBGeKM%3D" },
+        { english: "strawberry", phonetic: "/ˈstrɔːbəri/", chinese: "草莓", image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/671e7c45b80a4c99a3f246b1ccdf0621~tplv-a9rns2rl98-image.image?rcl=20250925225107156B48616A4042D9FF1C&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1761403897&x-signature=dpO977ESsyXQElV3dz5GM1hYnFo%3D" }
+      ],
+      // 第三关 - 更复杂词汇
+      [
+        { english: "giraffe", phonetic: "/dʒəˈrɑːf/", chinese: "长颈鹿", image: "https://p26-doubao-search-sign.byteimg.com/labis/b8e7fe795265f301555127bd522d5808~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=XRZd0WHTVd%2BvvqM85lV8kvb9UyQ%3D" },
+        { english: "penguin", phonetic: "/ˈpeŋɡwɪn/", chinese: "企鹅", image: "https://p3-doubao-search-sign.byteimg.com/labis/67844ff0fa68fdaac812cb8dd20a5429~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=m7t4Oo8OueoEXu4p84wddia4B5E%3D" },
+        { english: "dolphin", phonetic: "/ˈdɒlfɪn/", chinese: "海豚", image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/2f24843fb3324386ad2dc4a20f74c56e~tplv-a9rns2rl98-image.image?rcl=20250925225107156B48616A4042D9FF1C&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1761403897&x-signature=1ws7KbX%2FbsdIlkKSPXNUmVXWplA%3D" },
+        { english: "pineapple", phonetic: "/ˈpaɪnˌæpəl/", chinese: "菠萝", image: "https://p3-doubao-search-sign.byteimg.com/labis/fe9f394b92e407789b08af8f5c7aca81~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=gai0PsUWdnFXcEENJ7OR%2FcLGOxg%3D" },
+        { english: "mango", phonetic: "/ˈmæŋɡəʊ/", chinese: "芒果", image: "https://p26-doubao-search-sign.byteimg.com/labis/0fbddf83890060e2ee76854affa4146d~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=eHfg9qpSWZym3DNZrQ03nvEaGT4%3D" },
+        { english: "pear", phonetic: "/peə/", chinese: "梨", image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/1058a30f834f4ba6a542b19a9e0f403f~tplv-a9rns2rl98-image.image?rcl=20250925225107156B48616A4042D9FF1C&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1761403897&x-signature=ao40rb0S3imMHub3TW2M%2FI7CfDk%3D" },
+        { english: "bear", phonetic: "/beə/", chinese: "熊", image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/6aa06d1e931d4b41a13b1448cb34064a~tplv-a9rns2rl98-image.image?rcl=20250925225107156B48616A4042D9FF1C&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1761403897&x-signature=d2jyg4zsClf5HcSVtFrHK04iKFE%3D" },
+        { english: "fox", phonetic: "/fɒks/", chinese: "狐狸", image: "https://p26-doubao-search-sign.byteimg.com/labis/8b5424723e6f38b6c783fd141e3f0761~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=W%2FQdeb9KVzPrs2tJE795fT0EndI%3D" },
+        { english: "wolf", phonetic: "/wʊlf/", chinese: "狼", image: "https://p26-doubao-search-sign.byteimg.com/labis/7710934f57c0097a722eb895e1fa2def~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=QWo%2FePmrMGfHw1nPZyky%2F44vwHg%3D" },
+        { english: "lemon", phonetic: "/ˈlemən/", chinese: "柠檬", image: "https://p26-doubao-search-sign.byteimg.com/labis/b1c624c5153b7661fe1e2eca31ba56c3~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=5pwWwkbE5k9yUQVvKaC1hFtMJug%3D" },
+        { english: "peach", phonetic: "/piːtʃ/", chinese: "桃子", image: "https://p3-doubao-search-sign.byteimg.com/labis/cb10b700b765a197d1edcb9a3c512546~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=JfnuwyNjMnxEB%2F9DT3ig8nlIwG0%3D" },
+        { english: "cherry", phonetic: "/ˈtʃeri/", chinese: "樱桃", image: "https://p3-doubao-search-sign.byteimg.com/labis/d4ea80a19a05b53874666e513a0c662c~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763995887&x-signature=Rp9CLdR5HoOj6Bukl5aCELBGeKM%3D" }
+      ]
+    ];
+
+    // DOM 元素
+    const startScreen = document.getElementById('start-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const pauseScreen = document.getElementById('pause-screen');
+    const gameOverScreen = document.getElementById('game-over-screen');
+    const levelCompleteScreen = document.getElementById('level-complete-screen');
+    const gameBoard = document.getElementById('game-board');
+    const scoreDisplay = document.getElementById('score');
+    const timerDisplay = document.getElementById('timer');
+    const levelDisplay = document.getElementById('level');
+    const finalScoreDisplay = document.getElementById('final-score');
+    const highScoreDisplay = document.getElementById('high-score');
+    const levelScoreDisplay = document.getElementById('level-score');
+    const timeUsedDisplay = document.getElementById('time-used');
+    const bonusPointsDisplay = document.getElementById('bonus-points');
+
+    // 按钮事件监听
+    document.getElementById('start-btn').addEventListener('click', startGame);
+    document.getElementById('pause-btn').addEventListener('click', pauseGame);
+    document.getElementById('restart-btn').addEventListener('click', restartGame);
+    document.getElementById('resume-btn').addEventListener('click', resumeGame);
+    document.getElementById('quit-btn').addEventListener('click', quitGame);
+    document.getElementById('play-again-btn').addEventListener('click', restartGame);
+    document.getElementById('back-to-menu-btn').addEventListener('click', backToMenu);
+    document.getElementById('next-level-btn').addEventListener('click', nextLevel);
+
+    // 开始游戏
+    function startGame() {
+      startScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      
+      // 重置游戏数据
+      gameData.score = 0;
+      gameData.currentLevel = 1;
+      gameData.timeLeft = 60;
+      gameData.matchedPairs = 0;
+      
+      updateScore();
+      updateLevel();
+      
+      // 加载第一关
+      loadLevel(gameData.currentLevel);
+      
+      // 开始计时
+      startTimer();
+      
+      gameData.gameStarted = true;
+    }
+
+    // 加载关卡
+    function loadLevel(level) {
+      // 清空游戏板
+      gameBoard.innerHTML = '';
+      
+      // 获取当前关卡的单词数据
+      const levelWords = wordData[level - 1];
+      gameData.totalPairs = levelWords.length;
+      gameData.matchedPairs = 0;
+      
+      // 创建卡片数据
+      gameData.cards = [];
+      
+      // 分别创建中文和英文卡片数组
+      const chineseCards = [];
+      const englishCards = [];
+      
+      // 为每个单词创建英文和中文卡片
+      levelWords.forEach(word => {
+        // 中文卡片
+        chineseCards.push({
+          id: Math.random().toString(36).substr(2, 9),
+          type: 'chinese',
+          content: word.chinese,
+          pairId: word.english,
+          matched: false,
+          image: word.image
+        });
+        
+        // 英文卡片
+        englishCards.push({
+          id: Math.random().toString(36).substr(2, 9),
+          type: 'english',
+          content: word.english,
+          phonetic: word.phonetic,
+          pairId: word.english,
+          matched: false,
+          image: word.image
+        });
+      });
+      
+      // 在各自组内随机排序
+      const shuffledChineseCards = shuffleArray(chineseCards);
+      const shuffledEnglishCards = shuffleArray(englishCards);
+      
+      // 中文卡片在前，英文卡片在后
+      gameData.cards = [...shuffledChineseCards, ...shuffledEnglishCards];
+      
+      // 创建卡片元素
+      gameData.cards.forEach(card => {
+        const cardElement = createCard(card);
+        gameBoard.appendChild(cardElement);
+      });
+      
+      // 检测屏幕方向和宽度
+      const isLandscape = window.innerWidth > window.innerHeight;
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      
+      // 调整网格列数 based on 卡片数量和屏幕方向
+      if (isMobile && isLandscape) {
+        // 移动设备横屏模式
+        if (gameData.cards.length <= 8) {
+          gameBoard.className = 'grid grid-cols-4 md:grid-cols-6 gap-2 mb-4';
+        } else if (gameData.cards.length <= 12) {
+          gameBoard.className = 'grid grid-cols-6 md:grid-cols-8 gap-2 mb-4';
+        } else {
+          gameBoard.className = 'grid grid-cols-6 md:grid-cols-8 gap-2 mb-4';
+        }
+      } else {
+        // 竖屏模式或桌面设备
+        if (gameData.cards.length <= 8) {
+          gameBoard.className = 'grid grid-cols-3 md:grid-cols-4 gap-4 mb-6';
+        } else if (gameData.cards.length <= 12) {
+          gameBoard.className = 'grid grid-cols-3 md:grid-cols-6 gap-4 mb-6';
+        } else {
+          gameBoard.className = 'grid grid-cols-4 md:grid-cols-6 gap-4 mb-6';
+        }
+      }
+    }
+
+    // 创建卡片元素
+    function createCard(cardData) {
+      const cardDiv = document.createElement('div');
+      cardDiv.className = 'w-full h-36 md:h-44 rounded-lg shadow-lg flex flex-col items-center justify-center p-4 cursor-pointer transition-all transform hover:scale-105';
+      cardDiv.dataset.id = cardData.id;
+      
+      // 根据卡片类型设置不同的背景色
+      if (cardData.type === 'english') {
+        cardDiv.classList.add('bg-blue-100');
+      } else {
+        cardDiv.classList.add('bg-green-100');
+      }
+      
+      // 卡片内容
+      if (cardData.type === 'english') {
+        cardDiv.innerHTML = `
+          <p class="text-xl md:text-2xl font-bold text-blue-600">${cardData.content}</p>
+          <p class="text-sm md:text-base text-gray-500 mt-1 italic">${cardData.phonetic}</p>
+        `;
+      } else {
+        cardDiv.innerHTML = `
+          <p class="text-xl md:text-2xl font-bold text-green-600">${cardData.content}</p>
+        `;
+      }
+      
+      // 添加点击事件
+      cardDiv.addEventListener('click', () => selectCard(cardDiv, cardData));
+      
+      return cardDiv;
+    }
+
+    // 选择卡片
+    function selectCard(cardElement, cardData) {
+      // 如果游戏已锁定、卡片已匹配或正在朗读，则不执行操作
+      if (gameData.lockBoard || cardData.matched || cardElement.classList.contains('selected') || gameData.isSpeaking) {
+        return;
+      }
+      
+      // 锁定游戏板，防止重复点击
+      gameData.lockBoard = true;
+      
+      // 朗读单词
+      const speakCallback = () => {
+        // 朗读完成，更新状态
+        gameData.isSpeaking = false;
+        
+        // 如果是第一张卡片或与第一张卡片类型不同（英文和中文）
+        if (!gameData.firstCard || 
+            (gameData.firstCard && gameData.firstCard.data.type !== cardData.type)) {
+          
+          // 选中卡片
+          cardElement.classList.add('selected', 'ring-4', 'ring-yellow-400');
+          
+          // 如果是第一张卡片
+          if (!gameData.firstCard) {
+            gameData.firstCard = {
+              data: cardData,
+              element: cardElement
+            };
+            // 解锁游戏板，允许选择第二张卡片
+            gameData.lockBoard = false;
+          } else {
+            // 如果是第二张卡片
+            gameData.secondCard = {
+              data: cardData,
+              element: cardElement
+            };
+            
+            // 延迟一小段时间再检查匹配，让用户看到选择的第二张卡片
+            setTimeout(() => {
+              checkForMatch();
+            }, 300);
+          }
+        } else {
+          // 如果选择了相同类型的卡片，解锁游戏板
+          gameData.lockBoard = false;
+        }
+      };
+      
+      // 更新朗读状态
+      gameData.isSpeaking = true;
+      
+      if (cardData.type === 'english') {
+        speakWord(cardData.content, 'en-US', speakCallback);
+      } else {
+        speakWord(cardData.content, 'zh-CN', speakCallback);
+      }
+    }
+
+    // 检查匹配
+    function checkForMatch() {
+      const isMatch = gameData.firstCard.data.pairId === gameData.secondCard.data.pairId;
+      
+      // 执行匹配逻辑
+      if (isMatch) {
+        // 匹配成功
+        disableCards();
+        gameData.matchedPairs++;
+        addScore(10);
+        
+        // 检查是否完成所有配对
+        if (gameData.matchedPairs === gameData.totalPairs) {
+          setTimeout(() => {
+            levelComplete();
+          }, 1000);
+        }
+      } else {
+        // 匹配失败，添加失败动画
+        gameData.firstCard.element.classList.add('animate-shake');
+        gameData.secondCard.element.classList.add('animate-shake');
+        
+        // 延迟后取消选择
+        setTimeout(() => {
+          deselectCards();
+        }, 1000);
+      }
+      
+      // 更新朗读状态
+      gameData.isSpeaking = false;
+    }
+
+    // 禁用已匹配的卡片
+    function disableCards() {
+      // 添加匹配成功的动画
+      gameData.firstCard.element.classList.add('animate-bounce-short', 'opacity-70');
+      gameData.secondCard.element.classList.add('animate-bounce-short', 'opacity-70');
+      
+      // 标记卡片为已匹配
+      gameData.firstCard.data.matched = true;
+      gameData.secondCard.data.matched = true;
+      
+      // 显示单词图片
+      showWordImage(gameData.firstCard.data.image, gameData.firstCard.data.content, gameData.firstCard.data.phonetic, gameData.secondCard.data.content);
+      
+      // 清除选择
+      resetBoard();
+    }
+
+    // 取消选择卡片
+    function deselectCards() {
+      // 添加匹配失败的动画
+      gameData.firstCard.element.classList.add('animate-shake');
+      gameData.secondCard.element.classList.add('animate-shake');
+      
+      // 延迟后取消选择
+      setTimeout(() => {
+        gameData.firstCard.element.classList.remove('selected', 'ring-4', 'ring-yellow-400', 'animate-shake');
+        gameData.secondCard.element.classList.remove('selected', 'ring-4', 'ring-yellow-400', 'animate-shake');
+        
+        // 清除选择
+        resetBoard();
+      }, 1000);
+    }
+
+    // 重置游戏板状态
+    function resetBoard() {
+      [gameData.firstCard, gameData.secondCard] = [null, null];
+      gameData.lockBoard = false;
+    }
+
+    // 添加分数
+    function addScore(points) {
+      gameData.score += points;
+      updateScore();
+    }
+
+    // 更新分数显示
+    function updateScore() {
+      scoreDisplay.textContent = gameData.score;
+    }
+
+    // 更新关卡显示
+    function updateLevel() {
+      levelDisplay.textContent = gameData.currentLevel;
+    }
+
+    // 开始计时器
+    function startTimer() {
+      clearInterval(gameData.timerInterval);
+      
+      gameData.timerInterval = setInterval(() => {
+        gameData.timeLeft--;
+        timerDisplay.textContent = gameData.timeLeft;
+        
+        // 时间用完游戏结束
+        if (gameData.timeLeft <= 0) {
+          clearInterval(gameData.timerInterval);
+          gameOver();
+        }
+      }, 1000);
+    }
+
+    // 暂停计时器
+    function pauseTimer() {
+      clearInterval(gameData.timerInterval);
+    }
+
+    // 暂停游戏
+    function pauseGame() {
+      if (!gameData.gameStarted) return;
+      
+      pauseTimer();
+      gameScreen.classList.add('hidden');
+      pauseScreen.classList.remove('hidden');
+    }
+
+    // 恢复游戏
+    function resumeGame() {
+      pauseScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      
+      startTimer();
+    }
+
+    // 重新开始游戏
+    function restartGame() {
+      // 隐藏所有弹窗
+      gameOverScreen.classList.add('hidden');
+      levelCompleteScreen.classList.add('hidden');
+      pauseScreen.classList.add('hidden');
+      
+      // 重置游戏数据
+      gameData.score = 0;
+      gameData.timeLeft = 60;
+      gameData.matchedPairs = 0;
+      
+      updateScore();
+      updateLevel();
+      
+      // 重新加载当前关卡
+      loadLevel(gameData.currentLevel);
+      
+      // 开始计时
+      startTimer();
+      
+      gameData.gameStarted = true;
+      gameScreen.classList.remove('hidden');
+    }
+
+    // 退出游戏
+    function quitGame() {
+      pauseTimer();
+      pauseScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+      gameData.gameStarted = false;
+    }
+
+    // 返回主菜单
+    function backToMenu() {
+      gameOverScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+      gameData.gameStarted = false;
+    }
+
+    // 游戏结束
+    function gameOver() {
+      pauseTimer();
+      
+      // 更新最高分
+      if (gameData.score > gameData.highScore) {
+        gameData.highScore = gameData.score;
+        localStorage.setItem('wordMatchHighScore', gameData.highScore);
+      }
+      
+      // 更新显示
+      finalScoreDisplay.textContent = gameData.score;
+      highScoreDisplay.textContent = gameData.highScore;
+      
+      // 显示游戏结束界面
+      gameScreen.classList.add('hidden');
+      gameOverScreen.classList.remove('hidden');
+      
+      gameData.gameStarted = false;
+    }
+
+    // 关卡完成
+    function levelComplete() {
+      pauseTimer();
+      
+      // 计算奖励分数（基于剩余时间）
+      const timeUsed = 60 - gameData.timeLeft;
+      const bonusPoints = Math.max(0, Math.floor(gameData.timeLeft / 2));
+      addScore(bonusPoints);
+      
+      // 更新显示
+      levelScoreDisplay.textContent = gameData.score;
+      timeUsedDisplay.textContent = timeUsed;
+      bonusPointsDisplay.textContent = bonusPoints;
+      
+      // 显示关卡完成界面
+      gameScreen.classList.add('hidden');
+      levelCompleteScreen.classList.remove('hidden');
+      
+      // 创建庆祝效果
+      createConfetti();
+    }
+
+    // 下一关
+    function nextLevel() {
+      levelCompleteScreen.classList.add('hidden');
+      
+      // 增加关卡
+      gameData.currentLevel++;
+      
+      // 检查是否有更多关卡
+      if (gameData.currentLevel > wordData.length) {
+        // 所有关卡完成，显示游戏胜利
+        alert('恭喜你完成了所有关卡！');
+        backToMenu();
+        return;
+      }
+      
+      // 更新关卡显示
+      updateLevel();
+      
+      // 设置时间（随关卡增加而减少）
+      gameData.timeLeft = Math.max(30, 60 - (gameData.currentLevel - 1) * 5);
+      timerDisplay.textContent = gameData.timeLeft;
+      
+      // 加载下一关
+      loadLevel(gameData.currentLevel);
+      
+      // 开始计时
+      startTimer();
+      
+      gameScreen.classList.remove('hidden');
+    }
+
+    // 创建庆祝典礼花效果
+    function createConfetti() {
+      const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+      
+      for (let i = 0; i < 100; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = `${Math.random() * 100}vw`;
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDelay = `${Math.random() * 5}s`;
+        
+        document.body.appendChild(confetti);
+        
+        // 动画结束后移除元素
+        setTimeout(() => {
+          confetti.remove();
+        }, 5000);
+      }
+    }
+
+    // 辅助函数：随机排序数组
+    function shuffleArray(array) {
+      const newArray = [...array];
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+    
+    // 朗读单词
+    function speakWord(text, lang = 'en-US', callback = null) {
+      // 检查浏览器是否支持语音合成
+      if ('speechSynthesis' in window) {
+        // 停止当前正在播放的语音
+        window.speechSynthesis.cancel();
+        
+        // 创建新的语音实例
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = lang;
+        
+        // 调整语速
+        utterance.rate = 0.9;
+        
+        // 添加结束事件监听
+        if (typeof callback === 'function') {
+          utterance.onend = callback;
+        }
+        
+        // 开始朗读
+        window.speechSynthesis.speak(utterance);
+        
+        // 如果浏览器不支持onend事件，使用setTimeout作为备选方案
+        if (typeof callback === 'function' && !utterance.onend) {
+          // 估算朗读时间（平均每分钟150个单词）
+          const estimatedTime = Math.ceil(text.length * 0.4) * 1000;
+          setTimeout(callback, estimatedTime);
+        }
+      } else {
+        // 如果浏览器不支持语音合成，立即调用回调
+        if (typeof callback === 'function') {
+          callback();
+        }
+      }
+    }
+    
+    // 显示单词图片
+    function showWordImage(imageUrl, englishWord, phonetic, chineseWord) {
+      // 创建模态框容器
+      const modalContainer = document.createElement('div');
+      modalContainer.className = 'fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50';
+      modalContainer.id = 'word-image-modal';
+      
+      // 创建模态框内容
+      const modalContent = document.createElement('div');
+      modalContent.className = 'bg-white rounded-xl shadow-xl p-6 max-w-md w-full mx-4 animate-scale-in';
+      
+      // 创建图片元素
+      const wordImage = document.createElement('img');
+      wordImage.src = imageUrl;
+      wordImage.alt = englishWord;
+      wordImage.className = 'w-full h-64 object-contain mb-4 rounded-lg';
+      
+      // 创建单词文本
+      const wordText = document.createElement('div');
+      wordText.className = 'text-center';
+      wordText.innerHTML = `
+        <h3 class="text-2xl font-bold text-primary mb-1">${englishWord}</h3>
+        <p class="text-lg text-gray-500 italic mb-2">${phonetic}</p>
+        <p class="text-xl text-secondary">${chineseWord}</p>
+      `;
+      
+      // 创建朗读按钮
+      const speakButton = document.createElement('button');
+      speakButton.className = 'mt-2 mr-2 bg-blue-100 hover:bg-blue-200 text-blue-600 font-bold py-2 px-4 rounded-full transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300';
+      speakButton.innerHTML = '<i class="fa fa-volume-up mr-1"></i> 朗读';
+      speakButton.addEventListener('click', () => {
+        // 如果正在朗读，不执行操作
+        if (gameData.isSpeaking) return;
+        
+        // 禁用按钮，防止重复点击
+        speakButton.disabled = true;
+        speakButton.classList.add('opacity-70', 'cursor-not-allowed');
+        
+        // 更新朗读状态
+        gameData.isSpeaking = true;
+        
+        // 朗读单词
+        speakWord(englishWord, 'en-US', () => {
+          // 朗读完成后，重新启用按钮
+          speakButton.disabled = false;
+          speakButton.classList.remove('opacity-70', 'cursor-not-allowed');
+          
+          // 更新朗读状态
+          gameData.isSpeaking = false;
+        });
+      });
+      
+      // 创建关闭按钮
+      const closeButton = document.createElement('button');
+      closeButton.className = 'mt-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-full transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-gray-300';
+      closeButton.textContent = '继续';
+      closeButton.addEventListener('click', () => {
+        // 停止当前朗读
+        window.speechSynthesis.cancel();
+        
+        // 重置朗读状态
+        gameData.isSpeaking = false;
+        
+        modalContainer.classList.add('animate-scale-out');
+        setTimeout(() => {
+          modalContainer.remove();
+        }, 300);
+      });
+      
+      // 创建按钮容器
+      const buttonContainer = document.createElement('div');
+      buttonContainer.className = 'flex justify-center mt-4';
+      buttonContainer.appendChild(speakButton);
+      buttonContainer.appendChild(closeButton);
+      
+      // 组装模态框
+      modalContent.appendChild(wordImage);
+      modalContent.appendChild(wordText);
+      modalContent.appendChild(buttonContainer);
+      modalContainer.appendChild(modalContent);
+      
+      // 添加到页面
+      document.body.appendChild(modalContainer);
+      
+      // 自动朗读单词
+      setTimeout(() => {
+        // 更新朗读状态
+        gameData.isSpeaking = true;
+        
+        speakWord(englishWord, 'en-US', () => {
+          // 朗读完成后，更新状态
+          gameData.isSpeaking = false;
+          
+          // 自动关闭模态框
+          setTimeout(() => {
+            modalContainer.classList.add('animate-scale-out');
+            setTimeout(() => {
+              modalContainer.remove();
+            }, 300);
+          }, 1000); // 朗读完成后等待1秒再关闭
+        });
+      }, 500);
+    }
+
+    // 屏幕方向检测
+    function checkOrientation() {
+      const orientationWarning = document.getElementById('orientation-warning');
+      const isLandscape = window.innerWidth > window.innerHeight;
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      
+      // 只在移动设备上显示横屏提示
+      if (isMobile && !isLandscape) {
+        orientationWarning.classList.add('visible');
+        // 暂停游戏（如果正在进行）
+        if (gameData.gameStarted && !gameData.lockBoard) {
+          pauseGame();
+        }
+      } else {
+        orientationWarning.classList.remove('visible');
+        // 如果游戏已暂停且不是因为锁定，恢复游戏
+        if (gameData.gameStarted && !gameData.lockBoard && pauseScreen.classList.contains('hidden')) {
+          resumeGame();
+        }
+      }
+    }
+    
+    // 初始化游戏
+    function init() {
+      // 显示开始界面
+      startScreen.classList.remove('hidden');
+      
+      // 更新最高分显示
+      highScoreDisplay.textContent = gameData.highScore;
+      
+      // 初始化屏幕方向检测
+      checkOrientation();
+      
+      // 添加屏幕方向变化事件监听
+      window.addEventListener('resize', checkOrientation);
+    }
+
+    // 启动游戏
+    init();
+  </script>
+
+
+</body></html>
